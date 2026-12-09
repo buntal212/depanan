@@ -32,7 +32,14 @@ export const useLaporanLabaRugi = defineStore('laporan-labarugi-store', {
     ],
     tahuns: [],
     loading: false,
+    loadingRincian: false,
     dialogCetak: false,
+    dialogRincian: false,
+    rincian: {
+      judul: '',
+      rows: [],
+      total: 0
+    },
 
     items: []
   }),
@@ -85,6 +92,30 @@ export const useLaporanLabaRugi = defineStore('laporan-labarugi-store', {
             reject(err)
           })
       })
+    },
+
+    async getRincian(jenis) {
+      this.loadingRincian = true
+      this.dialogRincian = true
+      this.rincian = {
+        judul: 'Memuat rincian...',
+        rows: [],
+        total: 0
+      }
+
+      try {
+        const { data } = await api.get('/v1/laporan/labarugi/getrincian', {
+          params: {
+            tahun: this.params.tahun,
+            bulan: this.params.bulan,
+            jenis
+          }
+        })
+        this.rincian = data
+        return data
+      } finally {
+        this.loadingRincian = false
+      }
     }
   }
 })

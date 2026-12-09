@@ -15,13 +15,23 @@
             <td class="text-bold">Pendapatan dari Penjualan</td>
             <td class="text-bold text-right">Jumlah (Rp)</td>
           </tr>
-          <tr v-for="item in store.items?.penjualan" :key="item">
+          <tr
+            v-for="item in store.items?.penjualan"
+            :key="item.akun"
+            class="cursor-pointer"
+            title="Klik dua kali untuk melihat rincian transaksi"
+            @dblclick="bukaRincian('penjualan')"
+          >
             <td>
               <div class="row q-pl-sm">- {{ item.keterangan }}</div>
             </td>
             <td class="text-right">{{ formattanpaRp(item.total) }}</td>
           </tr>
-          <tr>
+          <tr
+            class="cursor-pointer"
+            title="Klik dua kali untuk melihat rincian transaksi"
+            @dblclick="bukaRincian('hpp')"
+          >
             <td>
               <div class="row q-pl-sm">- Harga Pokok Penjualan</div>
             </td>
@@ -37,7 +47,13 @@
             <td class="text-bold">Beban Operasioanl</td>
             <td class="text-bold text-right">Jumlah (Rp)</td>
           </tr>
-          <tr v-for="item in store.items?.beban" :key="item">
+          <tr
+            v-for="item in store.items?.beban"
+            :key="item.akun"
+            class="cursor-pointer"
+            title="Klik dua kali untuk melihat rincian transaksi"
+            @dblclick="bukaRincian('beban')"
+          >
             <td>
               <div class="row q-pl-sm">- {{ item.keterangan }}</div>
             </td>
@@ -56,6 +72,38 @@
         </tbody>
       </q-markup-table>
     </template>
+    <q-dialog v-model="store.dialogRincian">
+      <q-card style="width: 900px; max-width: 95vw">
+        <q-card-section class="row items-center q-pb-sm">
+          <div class="text-h6">{{ store.rincian.judul }}</div>
+          <q-space />
+          <q-btn v-close-popup icon="close" flat round dense />
+        </q-card-section>
+        <q-separator />
+        <q-card-section class="q-pa-none">
+          <q-linear-progress v-if="store.loadingRincian" indeterminate color="primary" />
+          <q-table
+            flat
+            dense
+            :rows="store.rincian.rows"
+            :columns="kolomRincian"
+            row-key="nomor"
+            :pagination="{ rowsPerPage: 15 }"
+            no-data-label="Tidak ada transaksi pada periode ini"
+          >
+            <template #body-cell-nominal="props">
+              <q-td :props="props" class="text-right" :class="{ 'text-negative': Number(props.value) < 0 }">
+                {{ formatNominal(props.value) }}
+              </q-td>
+            </template>
+          </q-table>
+        </q-card-section>
+        <q-separator />
+        <q-card-section class="row justify-end text-weight-bold">
+          Total: {{ formatNominal(store.rincian.total) }}
+        </q-card-section>
+      </q-card>
+    </q-dialog>
     <!-- <template v-else-if="store.items.length === 0">
       <div class="row justify-center">
         Data Belum Ada, Silahkan Sesuaikan Parameter Terlebih Dahulu
@@ -65,10 +113,27 @@
 </template>
 <script setup>
 // import { formattanpaRp } from 'src/modules/utils'
-import { formattanpaRp, monthOnly } from 'src/modules/utils'
+import { formattanpaRp, humanDate, monthOnly } from 'src/modules/utils'
 import { useLaporanLabaRugi } from 'src/stores/admin/laporan/labarugi/storedata'
 
 const store = useLaporanLabaRugi()
+const kolomRincian = [
+  { name: 'tanggal', label: 'Tanggal', field: 'tanggal', align: 'left', format: value => (value ? humanDate(value) : '-') },
+  { name: 'sumber', label: 'Sumber', field: 'sumber', align: 'left' },
+  { name: 'nomor', label: 'Nomor', field: 'nomor', align: 'left' },
+  { name: 'keterangan', label: 'Keterangan', field: 'keterangan', align: 'left' },
+  { name: 'nominal', label: 'Nominal (Rp)', field: 'nominal', align: 'right' }
+]
+
+function bukaRincian(jenis) {
+  store.getRincian(jenis)
+}
+
+function formatNominal(nilai) {
+  const nominal = Number(nilai || 0)
+  const nilaiTampil = formattanpaRp(Math.abs(nominal))
+  return nominal < 0 ? `(${nilaiTampil})` : nilaiTampil
+}
 
 // function totalPenerimaan() {
 //   const total = store.items.map((x) => parseFloat(x.total)).reduce((a, b) => a + b, 0)
