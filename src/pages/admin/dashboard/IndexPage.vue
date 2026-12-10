@@ -291,7 +291,7 @@ const summaryCards = computed(() => [
   {
     label: 'Total pendapatan',
     value: store.formattedTotalPendapatan,
-    caption: 'Bulan ini · tanpa PPN & setelah retur',
+    caption: 'Bulan ini · setelah retur',
     icon: 'payments',
     color: '#2563eb',
     background: '#dbeafe'
