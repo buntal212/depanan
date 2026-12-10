@@ -116,6 +116,34 @@ export const useLaporanLabaRugi = defineStore('laporan-labarugi-store', {
       } finally {
         this.loadingRincian = false
       }
+    },
+
+    bukaRincianLabaKotor() {
+      const data = this.items || {}
+      const penjualanBersih = Number(data.total_penjualan || 0)
+      const hpp = Number(data.hpp || 0)
+
+      this.rincian = {
+        judul: 'Perhitungan Laba Kotor',
+        rows: [
+          {
+            tanggal: null,
+            sumber: 'Pendapatan',
+            nomor: '-',
+            keterangan: 'Penjualan Bersih',
+            nominal: penjualanBersih
+          },
+          {
+            tanggal: null,
+            sumber: 'Pengurang Pendapatan',
+            nomor: '-',
+            keterangan: 'Harga Pokok Penjualan',
+            nominal: -hpp
+          }
+        ],
+        total: Number(data.laba_kotor || penjualanBersih - hpp)
+      }
+      this.dialogRincian = true
     }
   }
 })

@@ -37,7 +37,11 @@
             </td>
             <td class="text-right">({{ formattanpaRp(store.items?.hpp) }})</td>
           </tr>
-          <tr class="bg-grey-9">
+          <tr
+            class="bg-grey-9 cursor-pointer"
+            title="Klik dua kali untuk melihat perhitungan laba kotor"
+            @dblclick="bukaRincian('laba_kotor')"
+          >
             <td class="text-bold text-center">Laba Kotor</td>
             <td class="text-bold text-right">{{
               formattanpaRp(store.items?.laba_kotor)
@@ -126,6 +130,11 @@ const kolomRincian = [
 ]
 
 function bukaRincian(jenis) {
+  if (jenis === 'laba_kotor') {
+    store.bukaRincianLabaKotor()
+    return
+  }
+
   store.getRincian(jenis)
 }
 

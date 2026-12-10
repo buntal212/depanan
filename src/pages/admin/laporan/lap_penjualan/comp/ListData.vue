@@ -16,6 +16,13 @@
         <div class="col flex-end text-bold q-pr-md">
           : Rp. {{ formattanpaRp(totalPenjualan()) }}
         </div>
+        <div
+          v-if="Number(store.ringkasan?.retur_periode_sebelumnya || 0) > 0"
+          class="col-12 text-caption text-negative q-pr-md"
+        >
+          Termasuk retur atas nota periode sebelumnya: (Rp.
+          {{ formattanpaRp(store.ringkasan.retur_periode_sebelumnya) }})
+        </div>
       </div>
       <q-markup-table style="width: 100%" wrap-cells>
         <thead>
@@ -296,10 +303,7 @@ import { useLaporanPenjualanStore } from 'src/stores/admin/laporan/lap_penjualan
 const store = useLaporanPenjualanStore()
 
 function totalPenjualan() {
-  const total = store.items
-    .map(x => parseFloat(x.totaldenganretur))
-    .reduce((a, b) => a + b, 0)
-  return total
+  return Number(store.ringkasan?.total_penjualan_setelah_retur || 0)
 }
 </script>
 <style scoped>

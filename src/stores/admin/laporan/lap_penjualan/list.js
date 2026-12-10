@@ -24,7 +24,8 @@ export const useLaporanPenjualanStore = defineStore('laporan-penjualan-store', {
     sales: null,
     jnsbayar: null,
     pelanggan: null,
-    items: []
+    items: [],
+    ringkasan: null
   }),
 
   actions: {
@@ -59,7 +60,8 @@ export const useLaporanPenjualanStore = defineStore('laporan-penjualan-store', {
           .get('/v1/laporan/penjualan/getpenjualan', params)
           .then(({ data }) => {
             console.log('getdata', data)
-            this.items = data
+            this.items = data.data || []
+            this.ringkasan = data.ringkasan || null
             this.loading = false
             this.params.sales = null
             this.params.jnsbayar = null
