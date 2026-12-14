@@ -11,10 +11,10 @@ export const useSelectStockStore = defineStore('admin-select-stock-store', {
     params: {
       q: null,
       page: 0,
-      per_page: 15
+      per_page: 15,
     },
     expand: false,
-    dialog: false
+    dialog: false,
   }),
   // persist: true,
   // getters: {
@@ -31,13 +31,10 @@ export const useSelectStockStore = defineStore('admin-select-stock-store', {
       this.isError = false
       this.loading = true
       const params = {
-        params: this.params
+        params: this.params,
       }
       try {
-        const { data } = await api.get(
-          '/v1/transaksi/penyesuaian/selectstok',
-          params
-        )
+        const { data } = await api.get('/v1/transaksi/penyesuaian/selectstok', params)
         // console.log('get master barang', data)
         this.meta = data
         this.items = data?.data
@@ -50,34 +47,32 @@ export const useSelectStockStore = defineStore('admin-select-stock-store', {
       }
     },
 
-    loadMore(index, done) {
-      this.isError = false
-      this.params.page = index
-      const params = {
-        params: this.params
+    async loadMore(index, done) {
+      if (this.loading || this.meta?.next_page_url === null) {
+        done()
+        return
       }
 
-      console.log('load more', index)
+      this.isError = false
+      this.loading = true
+      this.params.page = index
+      const params = {
+        params: this.params,
+      }
 
-      return new Promise(resolve => {
-        api
-          .get('/v1/transaksi/penyesuaian/selectstok', params)
-          .then(({ data }) => {
-            console.log('get STOK barang', data.data)
-            this.meta = data
-            this.items.push(...data.data)
-
-            done()
-            resolve()
-          })
-          .catch(() => {
-            this.isError = true
-            done(true)
-            resolve()
-          })
-      })
-    }
-  }
+      try {
+        const { data } = await api.get('/v1/transaksi/penyesuaian/selectstok', params)
+        this.meta = data
+        this.items.push(...data.data)
+        done()
+      } catch {
+        this.isError = true
+        done(true)
+      } finally {
+        this.loading = false
+      }
+    },
+  },
 })
 
 if (import.meta.hot) {
